@@ -202,9 +202,9 @@ TopAppBar(
 | 顶栏形态 | 可见条带高度 | 基准实现 |
 | --- | --- | --- |
 | **双标题**（`subtitle != null`，标题 + 副标题两行） | 保留 Material3 `TopAppBar` 默认容器高度（手机 Compact 窗口 64dp）+ 双标题内容自然撑高；**禁止**压到 56dp 或裁掉副标题行 | `ui/book/readRecord/ReadRecordScreen.kt`（阅读记录） |
-| **单行 / 无副标题**（`subtitle == null`） | 与 View 侧 `TitleBar` 一致：`?attr/actionBarSize`（当前 56dp），即 `AppDimens.topBarHeight` | 精准管理 `ui/config/ConfigActivity.kt` + `activity_config.xml` / `view_title_bar.xml`；Compose 手工顶栏基准：`ModernRssContent.kt:260`、`ModernExploreContent.kt:402`；`AppPageTopBar` 侧待收口：`ui/about/AboutActivity.kt` |
+| **单行 / 无副标题**（`subtitle == null`） | 与 View 侧 `TitleBar` 一致：`?attr/actionBarSize`（当前 56dp），即 `AppDimens.topBarHeight` | 精准管理 `ui/config/ConfigActivity.kt` + `activity_config.xml` / `view_title_bar.xml`；Compose 手工顶栏基准：`ModernRssContent.kt:260`、`ModernExploreContent.kt:402`、`HomepageScreen.kt:211`；`AppPageTopBar` 单行基准：`ui/about/AboutActivity.kt` |
 
-- **必须**复用 `ui/theme/AppDimens.kt` 的 `AppDimens.topBarHeight`（**已建立**，56.dp，注释即「对齐旧版 TitleBar 的 toolbar 56dp」，现用于发现/订阅头部行），把单行顶栏高度收口在 `AppPageTopBar` 内部按 `subtitle == null` 统一处理；**禁止**另定义常量、在各调用点各自 `height(...)` / `padding(...)` 调高度或另起一套 `TopAppBar` 模板（现有 `HomepageScreen.kt:211` 裸写 `56.dp` 应改用它，遵循 §7.2）。Material3 `TopAppBar` 的 64dp 来自其自身容器规格、代码中没有显式写 64dp 作顶栏高度，覆写要在 `AppPageTopBar` 内部一次做对（有副标题时回到默认高度），不能靠外层 `Modifier.height` 硬裁。
+- **必须**复用 `ui/theme/AppDimens.kt` 的 `AppDimens.topBarHeight`（**已建立**，56.dp，注释即「对齐旧版 TitleBar 的 toolbar 56dp」），把单行顶栏高度收口在 `AppPageTopBar` 内部按 `subtitle == null` 统一处理；**禁止**另定义常量、在各调用点各自 `height(...)` / `padding(...)` 调高度或另起一套 `TopAppBar` 模板（遵循 §7.2）。现状实现：`AppPageTopBar` 由外层 `Column` + `Spacer(windowInsetsTopHeight(statusBars))` 承载状态栏 inset，`TopAppBar` 自身 `windowInsets = WindowInsets(0)`，单行时 `Modifier.height(AppDimens.topBarHeight)`、双标题时回到默认高度；Material3 `TopAppBar` 的 64dp 来自其自身容器规格、代码中没有显式写 64dp 作顶栏高度，覆写要在 `AppPageTopBar` 内部一次做对，不能靠调用点外层 `Modifier.height` 硬裁。
 - **连体顶栏**（`showBackground = false`，外层 `Column(pageTopBarBackground)` 承载背景，如 `DownloadManageScreen` / `FileManageScreen`）**同样**遵守本口径。
 - **View 体系**新页面继续使用 `TitleBar`（默认单行 56dp），**禁止**逐页覆写 `android:layout_height` 或改 `?attr/actionBarSize` 制造第三种高度；View 侧已有双标题的 `TitleBar`（Toolbar 双标题自然增高）同样保留现状。
 - **Dialog / 浮层顶栏**（§7.7.2）按浮层尺寸自行适配，不与页面级顶栏强行等高。
