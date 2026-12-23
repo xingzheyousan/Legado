@@ -37,7 +37,7 @@
 | [compose/README.md](./compose/README.md)                         | 总纲：生效范围、机器/人工执行方式、老代码策略、8 文件索引                                    | 机器强制机制（tools/lint-rules）尚未建立，现阶段人工对照     |
 | [compose/structure.md](./compose/structure.md)                   | Compose 目录结构、命名、API 契约、组件拆分标准                                               | Screen / StateHolder / 子组件职责边界                        |
 | [compose/state-events.md](./compose/state-events.md)             | `StateFlow<UiState>`、`Channel<Event>` 缓冲区语义、Dialog 条件渲染、`repeatOnLifecycle` 绑定 | 一次性事件缓冲区必须显式指定；ViewModel 禁止直接操作平台 API |
-| [compose/theme-styles.md](./compose/theme-styles.md)             | 颜色、dimens、图片加载（Glide 链路）、字体、字符串、动画三档时长、主题切换与页面重建         | 禁止魔法数字；主题切换禁止裸 `recreate()` 原地重建           |
+| [compose/theme-styles.md](./compose/theme-styles.md)             | 颜色、dimens、图片加载（Glide 链路）、字体、字符串、动画三档时长、顶栏高度口径、主题切换与页面重建 | 禁止魔法数字；顶栏双标题保默认、单行对齐 56dp；主题切换禁止裸 `recreate()` 原地重建 |
 | [compose/performance.md](./compose/performance.md)               | Recomposition 防范、`derivedStateOf`、LazyColumn key + stable 参数                           | 不稳定参数导致多余重组；禁止 Composable 内直接读 DB          |
 | [compose/navigation-preview.md](./compose/navigation-preview.md) | 路由集中定义、Preview 规范                                                                   | 路由不散落                                                   |
 | [compose/accessibility.md](./compose/accessibility.md)           | `contentDescription`、`semantics` merge、48dp 触控目标、字体缩放                             | 触控目标下限 48dp                                            |
@@ -59,7 +59,7 @@
 | 文件存储 / IO（书目录、缓存目录）                    | ❌ 缺：原子写、IO 线程、文件句柄释放                                            |
 | 内嵌服务（NanoHTTPD / WebDAV）                       | ❌ 缺：端口、鉴权、安全边界                                                     |
 | Web 服务验证（E2E 三层）                             | ✅ e2e-testing-rules.md（操作手册：docs/architecture/Web服务端到端测试方法.md） |
-| View / Compose 混用                                  | ⚠️ 部分覆盖（migration-review.md 只讲迁移方向，不讲长期混用边界）               |
+| View / Compose 混用                                  | ⚠️ 部分覆盖（migration-review.md 只讲迁移方向；顶栏高度口径见 compose/theme-styles.md §7.7.6） |
 | 事件双轨（LiveEventBus vs `Channel<Event>`）         | ✅ live-event-bus-rules.md（§3 双轨选型裁决规则）                               |
 | 后台任务 / 服务（WorkManager / ForegroundService）   | ⚠️ 仅一句话（coroutine-rules.md 规则 3），无独立规范                            |
 | 日志与 PII 脱敏                                      | ❌ 缺                                                                           |
@@ -79,6 +79,7 @@
 | Dialog 注册成导航路由吗？              | 不注册。UiState 条件渲染 + 显式 `OnBackPressedCallback`                                                                                                                      | state-events.md §4.5                                  |
 | 页面内事件外溢成全局事件吗？           | 不外溢。单页面产生+消费 → `Channel<Event>`；跨组件（Service/JS/Receiver 发）→ LiveEventBus。Compose ViewModel 禁止 `postEvent`，Compose Screen 禁止订阅 LiveEventBus         | live-event-bus-rules.md §3                            |
 | 高版本 API 怎么调？                    | `Build.VERSION.SDK_INT` 分支（低版本必须有兜底/降级/报错三选一）；禁止 `@SuppressLint("NewApi")` 绕 lint、禁止新增 `tools:overrideLibrary`                                   | api-compat-rules.md §2/§4                             |
+| 顶栏比精准管理厚一截怎么对齐？         | 双标题保留 `TopAppBar` 默认高度（64dp + 副标题）；单行统一收口到 `AppPageTopBar` 对齐 View `TitleBar` 的 56dp，不逐页改高度                                              | compose/theme-styles.md §7.7.6                        |
 
 ## 四、维护约定
 
